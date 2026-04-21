@@ -1,17 +1,44 @@
-# Stripe UBB demo
+# UBB x ERP 2.0 demo
 
-**Requires:** Node 18+, Stripe keys, [pricing plans / advanced UBB](https://docs.stripe.com/billing/subscriptions/usage-based/pricing-plans) on the account.
+A small **Next.js** app that simulates **Electronic Road Pricing (ERP) 2.0**–style usage (vehicle, road segment, metered “driving”) and wires it to **Stripe advanced usage-based billing**: **pricing plans**, **meter events**, **billing cadence**, **credit grants** (top-ups), and **invoice preview** for the cadence.
 
-```bash
-# .env.local — minimal
-STRIPE_SECRET_KEY=sk_test_...
-NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...
-```
+Use a Stripe account with **[pricing plans / advanced UBB](https://docs.stripe.com/billing/subscriptions/usage-based/pricing-plans)** enabled (sandbox recommended for `/v2` flows).
 
-```bash
-npm install
-npm run setup    # prints more env vars — append to .env.local
-npm run dev      # restart after changing NEXT_PUBLIC_*
-```
+## Setup
 
-Optional: `STRIPE_WEBHOOK_SECRET` for `/api/webhooks/stripe`. Preview API version defaults are in `lib/stripe-ubb-config.ts`.
+1. **Environment**
+
+   Create `.env.local` in the project root:
+
+   ```bash
+   STRIPE_SECRET_KEY=sk_test_...
+   NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...
+   ```
+
+2. **Provision Stripe objects** (pricing plan, meters, cadence, demo customer, etc.):
+
+   ```bash
+   npm install
+   npm run setup
+   ```
+
+   Append the printed values to `.env.local` (customer IDs, cadence ID, meter IDs, and related keys). **`npm run setup`** reuses existing meters by `event_name` when possible so repeat runs don’t fail.
+
+3. **Run the app**
+
+   ```bash
+   npm run dev
+   ```
+
+   Restart the dev server after changing any **`NEXT_PUBLIC_*`** variable (those are baked into the client bundle at build time).
+
+## Optional
+
+- **`STRIPE_WEBHOOK_SECRET`** — for `POST /api/webhooks/stripe` (e.g. credit grant changes from the Dashboard). For local testing, use the [Stripe CLI](https://docs.stripe.com/stripe-cli) to forward events.
+- **Preview API versions** — defaults live in `lib/stripe-ubb-config.ts` (pricing-plan and invoice preview calls often need a **`.preview`** Stripe-Version).
+
+## Repo layout (high level)
+
+- **`app/`** — UI (`erp-demo-client.tsx`) and **`app/api/*`** routes (balance, drive/meter, invoice preview, credits, webhooks, billing SSE).
+- **`lib/`** — Stripe server helpers, ERP road segment config, meter window helpers.
+- **`scripts/setup.ts`** — one-shot Stripe provisioning; **`scripts/add-customer.ts`** — extra customers if needed.

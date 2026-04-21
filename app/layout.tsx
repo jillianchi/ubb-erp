@@ -13,8 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "UBB demo",
-  description: "Stripe usage-based billing demo.",
+  title: "UBB x ERP 2.0 demo",
+  description:
+    "ERP-style road usage simulation with Stripe advanced usage-based billing.",
 };
 
 export default function RootLayout({
