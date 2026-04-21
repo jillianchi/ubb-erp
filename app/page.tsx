@@ -1,6 +1,5 @@
 import { ErpDemoClient } from "./erp-demo-client";
 
-/** Ensure env is read on each request (avoids stale inlined NEXT_PUBLIC_* in the client bundle during dev). */
 export const dynamic = "force-dynamic";
 
 export default function Page() {
